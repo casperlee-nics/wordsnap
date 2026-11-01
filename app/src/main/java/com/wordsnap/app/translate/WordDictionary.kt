@@ -83,10 +83,18 @@ object WordDictionary {
                     val part = tokens.subList(i, i + n)
                     if (part.any { it.isEmpty() }) continue
                     val candidate = part.joinToString(" ")
-                    val hit = database.rawQuery("SELECT 1 FROM phrases WHERE phrase = ?", arrayOf(candidate)).use { it.moveToFirst() }
-                    if (hit) {
+                    if (isPhrase(database, candidate)) {
                         found += lemma(database, candidate) ?: candidate
                         break
+                    }
+                    // 最後一個字是複數或變化形：butter knives → butter knife
+                    val base = lemma(database, part.last())
+                    if (base != null) {
+                        val single = (part.dropLast(1) + base).joinToString(" ")
+                        if (isPhrase(database, single)) {
+                            found += single
+                            break
+                        }
                     }
                 }
             }
@@ -127,6 +135,11 @@ object WordDictionary {
     private val BASE = Regex("^\\([a-zA-Z' -]+\\) ")
     private val POS = Regex("^\\s*([a-z]{1,5}\\.\\s*)+")
     private val DICT_FORMAT = Regex("^(\\([a-zA-Z' -]+\\) )?[a-z]{1,5}\\. ")
+
+    // 片語表或字典裡有的組合字都算（butter knife 只在字典裡）
+    private fun isPhrase(db: SQLiteDatabase, candidate: String): Boolean =
+        db.rawQuery("SELECT 1 FROM phrases WHERE phrase = ?", arrayOf(candidate)).use { it.moveToFirst() } ||
+            db.rawQuery("SELECT 1 FROM dict WHERE word = ?", arrayOf(candidate)).use { it.moveToFirst() }
 
     private fun meaning(db: SQLiteDatabase, word: String): String? =
         db.rawQuery("SELECT meaning FROM dict WHERE word = ?", arrayOf(word)).use { c ->

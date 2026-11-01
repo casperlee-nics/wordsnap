@@ -99,8 +99,8 @@ fun ScanScreen(
     suspend fun show(result: ScanResult) {
         val phrases = (result.headPhrases + WordDictionary.findPhrases(context, result.tokens))
             .distinctBy { it.lowercase() }
-        val inPhrasesOnly = TextScanner.wordsOnlyInPhrases(result.tokens, phrases)
-        val words = result.words.filter { it !in phrases && it !in inPhrasesOnly }
+        // 組合字裡的單字也照樣列出來，讓玩家自己選（butter knife、butter、knife）
+        val words = result.words.filter { it !in phrases }
         val unknown = WordDictionary.unknownWords(context, words)
         found = phrases + words.filter { it !in unknown }
         unclear = words.filter { it in unknown }

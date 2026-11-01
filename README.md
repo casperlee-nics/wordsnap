@@ -2,6 +2,12 @@
 
 Android 背單字 App。Kotlin + Jetpack Compose，單字存在手機裡（Room 資料庫）。
 
+## 上架版 1.0.3（versionCode 60）
+
+- 單字黏著音標左括號時拆開（bowl[bol]、bow l[bol] 都會變回 bowl）
+- 組合字也會比對字典裡的詞（butter knife），最後一個字是複數也找得到（butter knives → butter knife）
+- 組合字裡的單字也照樣列出來，讓玩家自己選（butter knife、butter、knife）
+
 ## 上架版 1.0.2（versionCode 59）
 
 - 拍照找字：單字書的組合字如果音標換到下一行（chicken nugget(s) 下一行才是 [ˋtʃɪkən]），也認得出是一個組合字

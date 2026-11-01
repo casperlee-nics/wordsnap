@@ -205,18 +205,38 @@ object TextScanner {
                 if (phrase) {
                     // 全大寫的縮寫（TV）保留大寫，其他轉小寫
                     headPhrases += info.head.joinToString(" ") { if (it.length >= 2 && it.all(Char::isUpperCase)) it else it.lowercase() }
-                    // 片語裡的字不另外列出來（同一行其他地方出現的照樣列）
-                    val inHead = info.head.map { it.lowercase() }.toMutableList()
-                    for (w in info.words) if (!inHead.remove(w) && isWord(w)) words += w
-                } else {
-                    for (w in info.words) if (isWord(w)) words += w
                 }
+                // 片語裡的單字也照樣列出來，讓玩家自己選
+                for (w in info.words) if (isWord(w)) words += w
             }
         }
         return ScanResult(words.toList(), tokens, headPhrases.toList())
     }
 
-    private fun readLine(line: List<Chunk>, tokens: MutableList<String>): LineInfo {
+    // 單字和音標的左括號黏在一起時拆開：bowl[bol] → bowl、[bol]
+    // 只黏了一兩個字母（bow l[bol]，bowl 的 l 被分到括號那邊）就接回前一個字
+    private fun splitGluedBrackets(line: List<Chunk>): List<Chunk> {
+        val out = mutableListOf<Chunk>()
+        for (chunk in line) {
+            val at = chunk.text.indexOfFirst { it == '[' || it == '［' }
+            val prefix = if (at > 0) chunk.text.substring(0, at) else ""
+            if (prefix.isEmpty() || !prefix.all { it in 'A'..'Z' || it in 'a'..'z' }) {
+                out += chunk
+                continue
+            }
+            val previous = out.lastOrNull()
+            if (prefix.length <= 2 && previous != null && previous.text.all { it in 'A'..'Z' || it in 'a'..'z' }) {
+                out[out.size - 1] = Chunk(previous.text + prefix, previous.cut || chunk.cut)
+            } else {
+                out += Chunk(prefix, chunk.cut)
+            }
+            out += Chunk(chunk.text.substring(at), chunk.cut)
+        }
+        return out
+    }
+
+    private fun readLine(original: List<Chunk>, tokens: MutableList<String>): LineInfo {
+        val line = splitGluedBrackets(original)
         var inPhonetic = false
         // 這一行開頭的英文字（還沒遇到音標之前）
         val head = mutableListOf<String>()
@@ -263,20 +283,6 @@ object TextScanner {
         tokens += ""
         val headOnly = headOpen && !sawPhonetic && head.isNotEmpty() && lineWords.size == head.size
         return LineInfo(head, lineWords, headBeforePhonetic, headOnly, startsWithPhonetic)
-    }
-
-    // 只出現在片語裡的字（doggie bag 裡的 doggie、bag），不用再分開列出來
-    fun wordsOnlyInPhrases(tokens: List<String>, phrases: List<String>): Set<String> {
-        val covered = BooleanArray(tokens.size)
-        for (phrase in phrases) {
-            val parts = phrase.lowercase().split(' ')
-            if (parts.size < 2) continue
-            for (i in 0..tokens.size - parts.size) {
-                if ((parts.indices).all { tokens[i + it] == parts[it] }) for (k in parts.indices) covered[i + k] = true
-            }
-        }
-        val outside = tokens.filterIndexed { i, _ -> !covered[i] }.toSet()
-        return tokens.filterIndexed { i, _ -> covered[i] }.filterTo(HashSet()) { it !in outside }
     }
 
     // 純文字（TXT、CSV、Excel）：每一行用空白分開再整理
