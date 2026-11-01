@@ -242,7 +242,7 @@
     <string name="scan_read_failed">読み込みに失敗しました：%1$s</string>
     <string name="scan_ocr_failed">文字認識に失敗しました：%1$s</string>
     <string name="scan_title">モンスターをつかまえる</string>
-    <string name="scan_again_camera">もう一枚撮る</string>
+    <string name="scan_again_camera">撮り直す</string>
     <string name="scan_again_gallery">別の画像にする</string>
     <string name="scan_again_document">別の古文書にする</string>
     <string name="scan_intro">教科書や文章の写真を撮るか、古文書（PDF、Excel、TXT）を開くと、隠れた単語モンスターを見つけます。</string>

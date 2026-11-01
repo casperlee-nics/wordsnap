@@ -2,6 +2,10 @@
 
 Android 背單字 App。Kotlin + Jetpack Compose，單字存在手機裡（Room 資料庫）。
 
+## 上架版 1.0.4（versionCode 61）
+
+- 拍照找字的「再拍一張」改成「重拍一張」（日文「もう一枚撮る」改成「撮り直す」），免得被誤會成可以拍多張一起加
+
 ## 上架版 1.0.3（versionCode 60）
 
 - 單字黏著音標左括號時拆開（bowl[bol]、bow l[bol] 都會變回 bowl）

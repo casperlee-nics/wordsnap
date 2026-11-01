@@ -248,7 +248,7 @@
     <string name="scan_read_failed">讀取失敗：%1$s</string>
     <string name="scan_ocr_failed">辨識失敗：%1$s</string>
     <string name="scan_title">捕捉怪物</string>
-    <string name="scan_again_camera">再拍一張</string>
+    <string name="scan_again_camera">重拍一張</string>
     <string name="scan_again_gallery">換一張圖</string>
     <string name="scan_again_document">換一本古書</string>
     <string name="scan_intro">拍一張課本或文章的照片，或打開一本古書（PDF、Excel、TXT），我會幫你找出隱藏的單字怪物。</string>
