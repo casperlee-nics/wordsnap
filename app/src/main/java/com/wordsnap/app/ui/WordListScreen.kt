@@ -62,6 +62,7 @@ fun WordListScreen(
 ) {
     val words by vm.words.collectAsState()
     val books by vm.books.collectAsState()
+    val masteredBookIds by vm.masteredBookIds.collectAsState()
     val selectedBookId by vm.selectedBookId.collectAsState()
     val profile by vm.currentProfile.collectAsState()
     val monsterLog by vm.monsterLog.collectAsState()
@@ -141,6 +142,7 @@ fun WordListScreen(
                         allowAll = true,
                         onTopBar = true,
                         onDelete = vm::deleteBook,
+                        clearedIds = masteredBookIds,
                     )
                 }
             }

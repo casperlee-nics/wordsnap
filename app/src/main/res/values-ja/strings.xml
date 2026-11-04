@@ -320,7 +320,8 @@
     <string name="new_title">新しい称号「%1$s」を手に入れた！</string>
     <string name="result_boss_down">★ %1$s「%2$s」をたおした！</string>
     <string name="result_boss_hint">このバトルに合格しないと魔王をたおしたことにならない。次もまたあらわれる</string>
-    <string name="result_book_cleared">★ この単語帳のバトルに合格</string>
+    <string name="result_book_cleared">★ この単語帳の単語をすべてマスター、クリア！</string>
+    <string name="result_book_left">この単語帳にはまだ %1$d 語マスターしていない単語があります（覚えて、バトルで正解すること）。すべてマスターでクリアです</string>
     <string name="result_forgotten">この単語は 2 回まちがえたので「覚えていない」に戻しました。復習しよう：%1$s</string>
     <string name="list_separator">、</string>
     <string name="levelup_evolve">見た目が進化した！新しい技「%1$s」を覚えた！</string>

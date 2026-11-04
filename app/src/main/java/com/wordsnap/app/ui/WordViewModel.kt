@@ -67,6 +67,12 @@ data class BattleUnlock(val unlocked: Boolean, val remembered: Int, val total: I
 // 一個字在戰鬥中答對幾次後就不再出題
 const val MAX_TESTS = 2
 
+// 這個字算「學會了」：已經記住，而且在戰鬥中答對過（不到 3 個字母的字不會出題，記住就算）
+fun Word.isMastered(): Boolean = box >= 1 && (text.trim().length < 3 || testCount >= 1)
+
+// 單字簿通關：裡面每個字都學會了。只打贏一場戰鬥不算通關
+fun isBookMastered(words: List<Word>): Boolean = words.isNotEmpty() && words.all { it.isMastered() }
+
 data class BattleReward(
     val passed: Boolean,
     val correct: Int,
@@ -88,6 +94,10 @@ data class BattleReward(
     val coins: Int = 0,
     // 這隻怪物之前已經打倒兩次，獎勵減半
     val halved: Boolean = false,
+    // 打完這場，這本單字簿每個字都學會了（通關）
+    val bookCleared: Boolean = false,
+    // 這本還有幾個字沒學會（還沒記住，或還沒在戰鬥答對過）
+    val notMastered: Int = 0,
 )
 
 // 練習戰的經驗值除以幾
@@ -272,6 +282,11 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
     val allWords: StateFlow<List<Word>> = currentProfile
         .flatMapLatest { profile -> if (profile == null) flowOf(emptyList()) else dao.getAll(profile.id) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    // 每個字都學會了的單字簿（單字簿名稱前面加星星）；依照現在的單字算，加新字或忘記了星星就會拿掉
+    val masteredBookIds: StateFlow<Set<Long>> = allWords
+        .map { list -> list.filter { it.bookId != null }.groupBy { it.bookId!! }.filterValues(::isBookMastered).keys }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     // 目前單字簿裡的單字
     val words: StateFlow<List<Word>> = combine(allWords, selectedBookId) { list, bookId ->
@@ -492,7 +507,8 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // 戰鬥結束：記下考過的字、答錯的字加一次錯誤（錯滿兩次變回沒記住）、加經驗值、通過就標記這本單字簿已通關
+    // 戰鬥結束：記下考過的字、答錯的字加一次錯誤（錯滿兩次變回沒記住）、加經驗值
+    // 打完之後這本每個字都學會了才標記通關（只打贏一場不算）
     // asked 是這次真的考過的字（被打倒時只算已經作答的），wrong 是其中答錯的
     fun finishBattle(
         bookId: Long,
@@ -537,7 +553,6 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 profileDao.addExp(profile.id, gained)
                 if (died) profileDao.addDeath(profile.id)
-                if (passed) bookDao.markCleared(bookId, now)
                 if (item != null) itemDao.add(profile.id, item.name)
                 if (coins > 0) profileDao.addCoins(profile.id, coins)
                 // 冒險履歷：遇到這隻怪物一次，通過就算打倒
@@ -553,8 +568,18 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
             }
+            // 用更新後的單字算這本是不是每個字都學會了
+            val inBook = dao.getForBook(bookId)
+            val cleared = isBookMastered(inBook)
+            if (cleared) bookDao.markCleared(bookId, now) else bookDao.unmarkCleared(bookId)
             val deaths = profile.deaths + if (died) 1 else 0
-            onDone(BattleReward(passed, correct, total, gained, before, after, died, forgotten, deaths, item, practice, coins, veteran))
+            onDone(
+                BattleReward(
+                    passed, correct, total, gained, before, after, died, forgotten, deaths, item, practice, coins, veteran,
+                    bookCleared = cleared,
+                    notMastered = inBook.count { !it.isMastered() },
+                ),
+            )
         }
     }
 

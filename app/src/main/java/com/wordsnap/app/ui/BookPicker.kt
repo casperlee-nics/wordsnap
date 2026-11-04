@@ -45,11 +45,14 @@ fun BookPicker(
     onTopBar: Boolean = false,
     // 有傳進來才會在每一本後面顯示垃圾桶；只剩一本時不能刪
     onDelete: ((Book) -> Unit)? = null,
+    // 每個字都學會了（通關）的單字簿，名稱前面加星星
+    clearedIds: Set<Long> = emptySet(),
 ) {
+    fun bookLabel(book: Book) = if (book.id in clearedIds) "★${book.name}" else book.name
     var expanded by remember { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Book?>(null) }
-    val current = books.firstOrNull { it.id == selectedId }?.let(::bookLabel) ?: tr(if (allowAll) R.string.book_all else R.string.book_choose)
+    val current = books.firstOrNull { it.id == selectedId }?.let { bookLabel(it) } ?: tr(if (allowAll) R.string.book_all else R.string.book_choose)
 
     Box(modifier) {
         if (onTopBar) {
@@ -165,6 +168,3 @@ private fun BookMenuRow(
 }
 
 private val MenuDivider = Color(0x40202030)
-
-// 通過戰鬥考試的單字簿前面加一顆星
-private fun bookLabel(book: Book) = if (book.clearedAt != null) "★${book.name}" else book.name

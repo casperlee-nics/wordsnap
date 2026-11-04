@@ -326,7 +326,8 @@
     <string name="new_title">獲得新稱號「%1$s」！</string>
     <string name="result_boss_down">★ 打倒了%1$s「%2$s」！</string>
     <string name="result_boss_hint">要通過這場戰鬥才算打倒魔王，下次牠還會出現</string>
-    <string name="result_book_cleared">★ 這本單字簿戰鬥通過</string>
+    <string name="result_book_cleared">★ 這本單字簿的字全部學會了，通關！</string>
+    <string name="result_book_left">這本還有 %1$d 個字沒學會（要記住，並在戰鬥答對過），全部學會才算通關</string>
     <string name="result_forgotten">這些字已經答錯兩次，改回「沒記住」，記得去複習：%1$s</string>
     <string name="list_separator">、</string>
     <string name="levelup_evolve">外觀進化了！學會新招式「%1$s」！</string>

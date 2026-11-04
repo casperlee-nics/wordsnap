@@ -1877,7 +1877,11 @@ private fun ResultDialog(reward: BattleReward, monster: Monster, race: Race, kno
                 } else if (monster.rank != MonsterRank.Normal) {
                     Text(tr(R.string.result_boss_hint), style = MaterialTheme.typography.bodySmall)
                 }
-                if (reward.passed) Text(tr(R.string.result_book_cleared))
+                if (reward.bookCleared) {
+                    Text(tr(R.string.result_book_cleared), color = PixelRed)
+                } else if (reward.notMastered > 0) {
+                    Text(tr(R.string.result_book_left, reward.notMastered), style = MaterialTheme.typography.bodySmall)
+                }
                 if (reward.forgotten.isNotEmpty()) {
                     Text(
                         tr(R.string.result_forgotten, reward.forgotten.joinToString(tr(R.string.list_separator))),

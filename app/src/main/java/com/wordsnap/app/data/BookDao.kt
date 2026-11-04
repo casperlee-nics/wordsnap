@@ -16,6 +16,10 @@ interface BookDao {
     @Query("UPDATE books SET clearedAt = :time WHERE id = :id AND clearedAt IS NULL")
     suspend fun markCleared(id: Long, time: Long)
 
+    // 這本還沒全部學會（有新字、或有字變回沒記住）：拿掉通關紀錄
+    @Query("UPDATE books SET clearedAt = NULL WHERE id = :id")
+    suspend fun unmarkCleared(id: Long)
+
     @Query("DELETE FROM books WHERE id = :id")
     suspend fun delete(id: Long)
 
