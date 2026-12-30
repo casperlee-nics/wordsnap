@@ -72,6 +72,10 @@ interface WordDao {
     @Query("SELECT COUNT(*) FROM words WHERE bookId = :bookId AND box >= 1")
     suspend fun countRememberedInBook(bookId: Long): Int
 
+    // 把單字移到另一本單字簿（記憶進度、戰鬥紀錄都跟著走）
+    @Query("UPDATE words SET bookId = :bookId WHERE id IN (:ids)")
+    suspend fun moveToBook(ids: List<Long>, bookId: Long)
+
     @Query("DELETE FROM words WHERE bookId = :bookId")
     suspend fun deleteForBook(bookId: Long)
 

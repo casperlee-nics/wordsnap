@@ -402,6 +402,32 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
         return books.value.filter { it.id in ids }
     }
 
+    // 把選到的單字移動或複製到另一本單字簿。
+    // 移動：記憶進度、戰鬥紀錄都跟著走。複製：在那本變成新的字，從頭開始複習（不然記住的字數會灌水）。
+    // 那本已經有同樣的字（不分大小寫）就略過：移動時留在原來的單字簿，複製時不再多一個。
+    // onDone(成功幾個, 略過幾個)
+    fun transferWords(selected: List<Word>, targetBookId: Long, copy: Boolean, onDone: (Int, Int) -> Unit = { _, _ -> }) {
+        val pid = profileId ?: return
+        viewModelScope.launch {
+            val taken = dao.getForBook(targetBookId).map { it.text.trim().lowercase() }.toMutableSet()
+            val chosen = selected.filter { word ->
+                // 已經在那本裡的字（選「全部」時可能選到）不用動；同時選到兩個同樣的字只算一個
+                word.bookId != targetBookId && taken.add(word.text.trim().lowercase())
+            }
+            db.withTransaction {
+                if (copy) {
+                    dao.insertAll(chosen.map { Word(text = it.text, meaning = it.meaning, profileId = pid, bookId = targetBookId) })
+                } else {
+                    // 舊手機的 SQLite 一次最多 999 個編號，分批搬
+                    chosen.map { it.id }.chunked(500).forEach { dao.moveToBook(it, targetBookId) }
+                }
+            }
+            onDone(chosen.size, selected.size - chosen.size)
+            // 還沒填好解釋就複製的字，也要補上解釋
+            if (copy) fillMissingMeanings()
+        }
+    }
+
     // 刪掉的字依序記下來，可以按「復原」一個一個救回來（關掉 App 就清空）
     val deletedWords = mutableStateListOf<Word>()
 

@@ -1,23 +1,32 @@
 package com.wordsnap.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -28,11 +37,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,10 +55,11 @@ import com.wordsnap.app.data.Word
 import com.wordsnap.app.i18n.tr
 import com.wordsnap.app.speech.rememberSpeaker
 import com.wordsnap.app.translate.ModelStatus
+import com.wordsnap.app.ui.theme.PixelGold
 import com.wordsnap.app.ui.theme.PixelInk
 
 // 單字本主畫面：列出所有單字，右下角可拍照或手動新增，點單字可編輯
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun WordListScreen(
     vm: WordViewModel,
@@ -88,6 +100,19 @@ fun WordListScreen(
     var editing by remember { mutableStateOf<Word?>(null) }
     // 整本都答對兩次了，進戰鬥前先提醒是練習戰
     var confirmPractice by remember { mutableStateOf(false) }
+    // 選取模式：勾選單字後移動或複製到別本冒險日誌（長按單字或按「選取」進入）
+    var selecting by remember { mutableStateOf(false) }
+    val selectedIds = remember { mutableStateListOf<Long>() }
+    // 正在選要移到／複製到哪一本：true＝複製、false＝移動、null＝沒在選
+    var transferCopy by remember { mutableStateOf<Boolean?>(null) }
+    // 移動／複製完成的訊息
+    var transferDone by remember { mutableStateOf<String?>(null) }
+    fun endSelecting() { selecting = false; selectedIds.clear() }
+    // 換一本單字簿就離開選取模式
+    LaunchedEffect(selectedBookId, profile?.id) { endSelecting() }
+    // 選到的字被刪掉或移走了，就從勾選裡拿掉
+    LaunchedEffect(words) { selectedIds.retainAll(words.map { it.id }.toSet()) }
+    BackHandler(enabled = selecting) { endSelecting() }
 
     Scaffold(
         topBar = {
@@ -150,7 +175,14 @@ fun WordListScreen(
         // 下方一排按鈕：朗讀、複習、加單字、戰鬥；放在底部不會蓋住最後一個單字
         bottomBar = {
             val battleBook = selectedBookId
-            BottomActions(
+            if (selecting) {
+                SelectActions(
+                    enabled = selectedIds.isNotEmpty(),
+                    onMove = { transferCopy = false },
+                    onCopy = { transferCopy = true },
+                    onCancel = { endSelecting() },
+                )
+            } else BottomActions(
                 onListen = onListen,
                 // 全部都記住了也能按，進去會隨機複習整本
                 reviewLabel = if (dueCount > 0) tr(R.string.action_review_count, dueCount) else tr(R.string.action_review),
@@ -169,13 +201,34 @@ fun WordListScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    tr(R.string.word_count, words.size),
+                    if (selecting) tr(R.string.selected_count, selectedIds.size) else tr(R.string.word_count, words.size),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 6.dp),
                 )
+                if (selecting) {
+                    val allSelected = words.isNotEmpty() && words.all { it.id in selectedIds }
+                    RetroButton(
+                        tr(if (allSelected) R.string.scan_select_none else R.string.scan_select_all),
+                        onClick = {
+                            selectedIds.clear()
+                            if (!allSelected) selectedIds.addAll(words.map { it.id })
+                        },
+                        modifier = Modifier.padding(end = 12.dp),
+                        textStyle = MaterialTheme.typography.labelLarge,
+                        height = 38.dp,
+                    )
+                } else if (words.isNotEmpty()) {
+                    RetroButton(
+                        tr(R.string.select_words),
+                        onClick = { selecting = true },
+                        modifier = Modifier.padding(end = 8.dp),
+                        textStyle = MaterialTheme.typography.labelLarge,
+                        height = 38.dp,
+                    )
+                }
                 // 剛剛在這本（或選「全部」時任何一本）刪掉的字可以復原：放在播放和垃圾桶的正上方
                 val lastDeleted = vm.deletedWords.lastOrNull()
-                if (lastDeleted != null && lastDeleted.profileId == profile?.id && (selectedBookId == null || lastDeleted.bookId == selectedBookId)) {
+                if (!selecting && lastDeleted != null && lastDeleted.profileId == profile?.id && (selectedBookId == null || lastDeleted.bookId == selectedBookId)) {
                     Row(
                         Modifier.padding(end = 16.dp).width(88.dp).clickable { vm.undoDelete() },
                         verticalAlignment = Alignment.CenterVertically,
@@ -201,8 +254,25 @@ fun WordListScreen(
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(words, key = { it.id }) { word ->
+                        val checked = word.id in selectedIds
+                        fun toggle() { if (checked) selectedIds.remove(word.id) else selectedIds.add(word.id) }
                         ListItem(
-                            modifier = Modifier.clickable { editing = word },
+                            modifier = Modifier
+                                .combinedClickable(
+                                    onClick = { if (selecting) toggle() else editing = word },
+                                    // 長按直接進入選取模式，並勾選這個字
+                                    onLongClick = {
+                                        if (!selecting) { selecting = true; selectedIds.clear() }
+                                        toggle()
+                                    },
+                                )
+                                .background(if (checked) PixelGold.copy(alpha = 0.3f) else Color.Transparent),
+                            colors = if (selecting) ListItemDefaults.colors(containerColor = Color.Transparent) else ListItemDefaults.colors(),
+                            leadingContent = if (selecting) {
+                                { PixelArt(if (checked) IconCheckOn else IconCheckOff, ColorIconPalette, Modifier.size(28.dp)) }
+                            } else {
+                                null
+                            },
                             headlineContent = {
                                 Text(word.text, style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp))
                             },
@@ -212,10 +282,15 @@ fun WordListScreen(
                                     style = MaterialTheme.typography.bodyLarge.readable(),
                                 )
                             },
-                            trailingContent = {
-                                Row {
-                                    PixelIconPlain(IconPlayWord, tr(R.string.pronounce), onClick = { speaker.speak(word.text) }, size = 44.dp, palette = DarkWoodPalette)
-                                    PixelIconPlain(IconTrash, tr(R.string.delete), onClick = { vm.delete(word) }, size = 44.dp)
+                            // 選取時不顯示播放和垃圾桶，避免誤刪
+                            trailingContent = if (selecting) {
+                                null
+                            } else {
+                                {
+                                    Row {
+                                        PixelIconPlain(IconPlayWord, tr(R.string.pronounce), onClick = { speaker.speak(word.text) }, size = 44.dp, palette = DarkWoodPalette)
+                                        PixelIconPlain(IconTrash, tr(R.string.delete), onClick = { vm.delete(word) }, size = 44.dp)
+                                    }
                                 }
                             },
                         )
@@ -226,6 +301,39 @@ fun WordListScreen(
         }
     }
 
+    transferCopy?.let { copy ->
+        TransferDialog(
+            copy = copy,
+            books = books.filter { it.id != selectedBookId },
+            clearedIds = masteredBookIds,
+            onDismiss = { transferCopy = null },
+            onPick = { book ->
+                transferCopy = null
+                val chosen = words.filter { it.id in selectedIds }
+                vm.transferWords(chosen, book.id, copy) { done, skipped ->
+                    transferDone = transferMessage(copy, done, skipped, book.name)
+                }
+                endSelecting()
+            },
+            onCreate = { name ->
+                transferCopy = null
+                val chosen = words.filter { it.id in selectedIds }
+                vm.createBook(name) { id ->
+                    vm.transferWords(chosen, id, copy) { done, skipped ->
+                        transferDone = transferMessage(copy, done, skipped, name.trim())
+                    }
+                }
+                endSelecting()
+            },
+        )
+    }
+    transferDone?.let { message ->
+        PixelAlertDialog(
+            onDismissRequest = { transferDone = null },
+            text = { Text(message, style = MaterialTheme.typography.bodyMedium.readable()) },
+            confirmButton = { RetroButton(tr(R.string.confirm), onClick = { transferDone = null }, textStyle = MaterialTheme.typography.titleSmall) },
+        )
+    }
     if (showSkills) {
         profile?.let {
             SkillDialog(
@@ -439,3 +547,121 @@ private fun AddChoice(icon: List<String>, text: String, onClick: () -> Unit) {
     }
 }
 
+
+// 移動／複製完成後的訊息；那本已經有的字另外說明
+private fun transferMessage(copy: Boolean, done: Int, skipped: Int, bookName: String): String {
+    val lines = mutableListOf<String>()
+    if (done > 0) lines += tr(if (copy) R.string.copied_result else R.string.moved_result, done, bookName)
+    if (skipped > 0) lines += tr(if (copy) R.string.copy_skipped else R.string.move_skipped, skipped)
+    return lines.joinToString("\n")
+}
+
+// 選取模式下方的按鈕列：移動、複製、取消
+@Composable
+private fun SelectActions(enabled: Boolean, onMove: () -> Unit, onCopy: () -> Unit, onCancel: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val style = MaterialTheme.typography.labelLarge
+            RetroButton(tr(R.string.action_move), onMove, Modifier.weight(1f), enabled = enabled, textStyle = style, textPadding = 2.dp)
+            RetroButton(tr(R.string.action_copy), onCopy, Modifier.weight(1f), enabled = enabled, textStyle = style, textPadding = 2.dp)
+            RetroButton(tr(R.string.cancel), onCancel, Modifier.weight(1f), textStyle = style, textPadding = 2.dp)
+        }
+    }
+}
+
+// 選要移到（或複製到）哪一本冒險日誌；最下面可以新增一本（免費版上鎖）
+@Composable
+private fun TransferDialog(
+    copy: Boolean,
+    // 不含目前這本
+    books: List<Book>,
+    clearedIds: Set<Long>,
+    onDismiss: () -> Unit,
+    onPick: (Book) -> Unit,
+    onCreate: (String) -> Unit,
+) {
+    val fullVersion = rememberFullVersion()
+    var creating by remember { mutableStateOf(false) }
+    var showUnlock by remember { mutableStateOf(false) }
+    PixelAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr(if (copy) R.string.copy_to_title else R.string.move_to_title)) },
+        text = {
+            Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                if (copy) {
+                    Text(tr(R.string.copy_progress_hint), style = MaterialTheme.typography.bodySmall.readable(), modifier = Modifier.padding(bottom = 8.dp))
+                }
+                if (books.isEmpty()) {
+                    Text(
+                        tr(if (fullVersion) R.string.transfer_no_other else R.string.transfer_free_hint),
+                        style = MaterialTheme.typography.bodyMedium.readable(),
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
+                books.forEach { book ->
+                    TransferRow(if (book.id in clearedIds) "★${book.name}" else book.name, IconBookList) { onPick(book) }
+                }
+                Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(2.dp).background(Color(0x40202030)))
+                TransferRow(tr(R.string.book_new), if (fullVersion) IconPencil else IconLock) {
+                    if (fullVersion) creating = true else showUnlock = true
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel)) } },
+    )
+    if (creating) {
+        NewBookDialog(
+            onDismiss = { creating = false },
+            onCreate = { name ->
+                creating = false
+                if (name.isNotBlank()) onCreate(name)
+            },
+        )
+    }
+    if (showUnlock) UnlockDialog(onDismiss = { showUnlock = false })
+}
+
+@Composable
+private fun TransferRow(text: String, icon: List<String>, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PixelArt(icon, ColorIconPalette, Modifier.padding(end = 10.dp).size(26.dp))
+        Text(text, color = PixelInk, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+    }
+}
+
+// 選取模式的像素勾選框
+private val IconCheckOff = listOf(
+    "............",
+    ".KKKKKKKKKK.",
+    ".KWWWWWWWWK.",
+    ".KWWWWWWWWK.",
+    ".KWWWWWWWWK.",
+    ".KWWWWWWWWK.",
+    ".KWWWWWWWWK.",
+    ".KWWWWWWWWK.",
+    ".KWWWWWWWWK.",
+    ".KWWWWWWWWK.",
+    ".KKKKKKKKKK.",
+    "............",
+)
+
+private val IconCheckOn = listOf(
+    "..........RR",
+    ".KKKKKKKKRRK",
+    ".KWWWWWWRRWK",
+    ".KWWWWWRRWWK",
+    ".KRWWWRRWWWK",
+    ".KRRWRRWWWWK",
+    ".KWRRRWWWWWK",
+    ".KWWRWWWWWWK",
+    ".KWWWWWWWWWK",
+    ".KWWWWWWWWWK",
+    ".KKKKKKKKKKK",
+    "............",
+)

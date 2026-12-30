@@ -192,7 +192,7 @@
     <string name="help_start_title">開始冒險</string>
     <string name="help_start">按「新冒險」輸入暱稱、選一個職業。每個冒險者有自己的單字簿、等級和道具，之後用「繼續冒險」接著玩；「記錄管理」可以改名字或刪除紀錄。</string>
     <string name="help_collect_title">收集單字怪物</string>
-    <string name="help_collect">在單字簿按「加單字」：手動輸入、相機找出隱藏怪物、相簿新增怪物，或讀取古書（PDF、Excel、TXT 檔）上的怪物。辨識出來的單字和片語點一下就能收進單字簿，中文解釋會自動填好。</string>
+    <string name="help_collect">在單字簿按「加單字」：手動輸入、相機找出隱藏怪物、相簿新增怪物，或讀取古書（PDF、Excel、TXT 檔）上的怪物。辨識出來的單字和片語點一下就能收進單字簿，中文解釋會自動填好。長按單字或按「選取」可以勾選多個字，移動或複製到別本冒險日誌。</string>
     <string name="help_review_title">複習與朗讀</string>
     <string name="help_review">「複習」用翻卡的方式練習，記得就按燈泡、不記得按問號，記住的字會隔幾天再出現。「朗讀」會自動依序念出英文和中文解釋。每天晚上 8 點會提醒你複習。</string>
     <string name="help_battle_title">戰鬥</string>
@@ -837,4 +837,18 @@
     <string name="full_details">查看</string>
     <string name="full_test_free">測試：免費版</string>
     <string name="full_test_full">測試：完整版</string>
+    <!-- 單字移動／複製到別本冒險日誌（1.0.9） -->
+    <string name="select_words">選取</string>
+    <string name="selected_count">已選 %1$d 個</string>
+    <string name="action_move">移動</string>
+    <string name="action_copy">複製</string>
+    <string name="move_to_title">移到哪一本？</string>
+    <string name="copy_to_title">複製到哪一本？</string>
+    <string name="copy_progress_hint">複製過去的字會從頭開始複習，這本裡的進度不變。</string>
+    <string name="transfer_no_other">還沒有其他冒險日誌，可以先新增一本。</string>
+    <string name="transfer_free_hint">免費版只有一本冒險日誌。解鎖完整版就能建立多本，把單字移動或複製過去。</string>
+    <string name="moved_result">已把 %1$d 個字移到「%2$s」。</string>
+    <string name="copied_result">已把 %1$d 個字複製到「%2$s」。</string>
+    <string name="move_skipped">有 %1$d 個字那本已經有了，留在原來的地方。</string>
+    <string name="copy_skipped">有 %1$d 個字那本已經有了，沒有再複製。</string>
 </resources>

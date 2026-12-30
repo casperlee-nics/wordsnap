@@ -14,8 +14,8 @@ android {
         applicationId = "com.makeitfunstudio.wordsnap"
         minSdk = 26
         targetSdk = 36
-        versionCode = 65
-        versionName = "1.0.8"
+        versionCode = 66
+        versionName = "1.0.9"
         // 測試存檔（9 職業 LV60、道具各 9 個）：上架版關掉，debug 和 releaseTest 打開
         buildConfigField("boolean", "TEST_SAVES", "false")
     }

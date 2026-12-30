@@ -186,7 +186,7 @@
     <string name="help_start_title">冒険を始める</string>
     <string name="help_start">「はじめから」で名前を入力し、職業を選びます。冒険者ごとに単語帳、レベル、アイテムがあり、続きは「つづきから」で遊べます。「記録の管理」では名前の変更や記録の削除ができます。</string>
     <string name="help_collect_title">単語モンスターを集める</string>
-    <string name="help_collect">単語帳で「単語追加」を押します。手入力、カメラで隠れたモンスターを探す、アルバムからモンスターを追加、古文書（PDF、Excel、TXT ファイル）のモンスターを読み込む、の 4 つの方法があります。見つかった単語や熟語をタップすると単語帳に入り、日本語の意味も自動で入ります。</string>
+    <string name="help_collect">単語帳で「単語追加」を押します。手入力、カメラで隠れたモンスターを探す、アルバムからモンスターを追加、古文書（PDF、Excel、TXT ファイル）のモンスターを読み込む、の 4 つの方法があります。見つかった単語や熟語をタップすると単語帳に入り、日本語の意味も自動で入ります。単語を長押しするか「選択」を押すと、複数の単語を選んでほかのぼうけんの書へ移動・コピーできます。</string>
     <string name="help_review_title">復習と読み上げ</string>
     <string name="help_review">「復習」はカードをめくって練習します。覚えていたら電球、覚えていなければハテナを押してください。覚えた単語は数日後にまた出てきます。「読み上げ」は英語と日本語の意味を順番に自動で読み上げます。毎晩 8 時に復習のお知らせが届きます。</string>
     <string name="help_battle_title">バトル</string>
@@ -831,4 +831,18 @@
     <string name="full_details">詳細</string>
     <string name="full_test_free">テスト：無料版</string>
     <string name="full_test_full">テスト：完全版</string>
+    <!-- 単語をほかのぼうけんの書へ移動／コピー（1.0.9） -->
+    <string name="select_words">選択</string>
+    <string name="selected_count">%1$d 語を選択中</string>
+    <string name="action_move">移動</string>
+    <string name="action_copy">コピー</string>
+    <string name="move_to_title">どの書に移動しますか？</string>
+    <string name="copy_to_title">どの書にコピーしますか？</string>
+    <string name="copy_progress_hint">コピーした単語は最初から復習します。この書の記録はそのままです。</string>
+    <string name="transfer_no_other">ほかのぼうけんの書がまだありません。先に新しく追加しましょう。</string>
+    <string name="transfer_free_hint">無料版のぼうけんの書は1冊だけです。完全版にすると何冊も作れて、単語を移動・コピーできます。</string>
+    <string name="moved_result">%1$d 語を「%2$s」に移動しました。</string>
+    <string name="copied_result">%1$d 語を「%2$s」にコピーしました。</string>
+    <string name="move_skipped">%1$d 語は移動先にすでにあるので、元の書に残しました。</string>
+    <string name="copy_skipped">%1$d 語はコピー先にすでにあるので、コピーしませんでした。</string>
 </resources>

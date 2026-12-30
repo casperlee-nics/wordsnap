@@ -136,7 +136,7 @@ fun BookPicker(
 }
 
 @Composable
-private fun NewBookDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
+internal fun NewBookDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
     var name by remember { mutableStateOf("") }
     PixelAlertDialog(
         onDismissRequest = onDismiss,
