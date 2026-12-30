@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import com.wordsnap.app.R
 import com.wordsnap.app.data.Profile
@@ -42,6 +43,9 @@ fun SaveSlotScreen(
 ) {
     var confirm by remember { mutableStateOf<Profile?>(null) }
     var renaming by remember { mutableStateOf<Profile?>(null) }
+    // 免費版：付費職業的紀錄（例如從別的手機匯入的存檔）加鎖頭，點了跳出解鎖完整版，不能進入
+    val fullVersion = rememberFullVersion()
+    var showUnlock by remember { mutableStateOf(false) }
     // 讀取遊戲和記錄管理各有自己的音樂
     LoopingMusic(if (managing) R.raw.manage_bgm else R.raw.load_bgm, volume = 0.5f)
 
@@ -64,13 +68,23 @@ fun SaveSlotScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(profiles, key = { it.id }) { profile ->
+                    val locked = !managing && !fullVersion && !Avatar.from(profile.avatar).isFree()
+                    val enter: () -> Unit = { if (locked) showUnlock = true else onPick(profile) }
                     // 和人物能力標題同一種羊皮紙紋路，外面木紋細框
                     Box(
-                        Modifier.fillMaxWidth().parchmentCard().clickable(enabled = !managing) { onPick(profile) },
+                        Modifier.fillMaxWidth().parchmentCard().clickable(enabled = !managing) { enter() },
                     ) {
                         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             // 左邊：人物、名字和職業
-                            PixelAvatar(Avatar.from(profile.avatar), size = 56.dp, tier = avatarTier(levelInfo(profile.exp).level))
+                            Box(contentAlignment = Alignment.BottomEnd) {
+                                PixelAvatar(
+                                    Avatar.from(profile.avatar),
+                                    size = 56.dp,
+                                    modifier = Modifier.alpha(if (locked) 0.4f else 1f),
+                                    tier = avatarTier(levelInfo(profile.exp).level),
+                                )
+                                if (locked) LockIcon()
+                            }
                             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                                 Text(profile.name, color = PixelInk, style = MaterialTheme.typography.titleLarge)
                                 Text(Avatar.from(profile.avatar).label, color = PixelInk, style = MaterialTheme.typography.bodyMedium)
@@ -83,7 +97,7 @@ fun SaveSlotScreen(
                                 }
                             } else {
                                 // 和新冒險一樣的蓋章按鈕
-                                SealButton(enabled = true, onClick = { onPick(profile) }, label = tr(R.string.saves_go))
+                                SealButton(enabled = true, onClick = { enter() }, label = tr(R.string.saves_go))
                             }
                         }
                     }
@@ -91,6 +105,8 @@ fun SaveSlotScreen(
             }
         }
     }
+
+    if (showUnlock) UnlockDialog(onDismiss = { showUnlock = false })
 
     renaming?.let { profile ->
         RenameDialog(

@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wordsnap.app.R
@@ -84,6 +85,8 @@ fun NicknameScreen(onStart: (String, Avatar) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AvatarPicker(selected: Avatar, onSelect: (Avatar) -> Unit, showLabels: Boolean = true, exclude: Avatar? = null) {
+    val fullVersion = rememberFullVersion()
+    var showUnlock by remember { mutableStateOf(false) }
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -91,6 +94,8 @@ fun AvatarPicker(selected: Avatar, onSelect: (Avatar) -> Unit, showLabels: Boole
     ) {
         Avatar.entries.filter { it != exclude }.forEach { item ->
             val isSelected = item == selected
+            // 免費版只能選男勇者、女魔法師、貓族，其他職業淡淡的、加鎖頭，點了跳出解鎖完整版
+            val locked = !fullVersion && !item.isFree()
             Column(
                 Modifier
                     .width(72.dp)
@@ -101,15 +106,19 @@ fun AvatarPicker(selected: Avatar, onSelect: (Avatar) -> Unit, showLabels: Boole
                             Modifier.pixelFrame(MaterialTheme.colorScheme.background, accent = PixelGray, unit = 2.dp)
                         },
                     )
-                    .clickable { onSelect(item) }
+                    .clickable { if (locked) showUnlock = true else onSelect(item) }
                     .padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                PixelAvatar(item, size = 48.dp)
+                Box(contentAlignment = Alignment.BottomEnd) {
+                    PixelAvatar(item, size = 48.dp, modifier = Modifier.alpha(if (locked) 0.4f else 1f))
+                    if (locked) LockIcon()
+                }
                 if (showLabels) FitText(item.label, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
+    if (showUnlock) UnlockDialog(onDismiss = { showUnlock = false })
 }
 
 private val PixelGray = Color(0xFFB8A888)

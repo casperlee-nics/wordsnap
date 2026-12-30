@@ -21,19 +21,25 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.wordsnap.app.billing.FullVersion
 import com.wordsnap.app.data.CloudSave
 import com.wordsnap.app.data.Profile
 import com.wordsnap.app.data.SaveTransfer
 import com.wordsnap.app.i18n.Strings
 import com.wordsnap.app.i18n.withAppLanguage
 import com.wordsnap.app.reminder.ReviewReminder
+import com.wordsnap.app.ui.Avatar
 import com.wordsnap.app.ui.BattleScreen
+import com.wordsnap.app.ui.UnlockDialog
+import com.wordsnap.app.ui.isFree
+import com.wordsnap.app.ui.rememberFullVersion
 import com.wordsnap.app.ui.CompanySplash
 import com.wordsnap.app.ui.FitToScreen
 import com.wordsnap.app.ui.GameFrame
@@ -70,6 +76,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         ReviewReminder.schedule(this)
         CloudSave.init(this)
+        // 完整版：讀出買過沒有，再跟 Google Play 確認一次
+        FullVersion.init(this)
         loadTextSize(this)
 
         setContent {
@@ -94,6 +102,12 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    // 回到 App 時再確認一次完整版（例如付款處理中的訂單剛完成）
+    override fun onResume() {
+        super.onResume()
+        FullVersion.refresh()
+    }
 }
 
 @Composable
@@ -114,6 +128,9 @@ private fun MainScreens(vm: WordViewModel, profiles: List<Profile>) {
     val selectedBookId by vm.selectedBookId.collectAsState()
 
     val inGame = screen >= Screen.List
+    val fullVersion = rememberFullVersion()
+    var showUnlock by remember { mutableStateOf(false) }
+    if (showUnlock) UnlockDialog(onDismiss = { showUnlock = false })
 
     when (screen) {
         Screen.Title -> Unit
@@ -131,7 +148,13 @@ private fun MainScreens(vm: WordViewModel, profiles: List<Profile>) {
             onManageSaves = { screen = Screen.Delete },
         )
         Screen.NewGame -> NicknameScreen(onStart = { name, avatar ->
-            vm.createProfile(name, avatar) { screen = Screen.List }
+            // 同名的紀錄會直接接著玩；免費版不能用這個方法進入付費職業的紀錄
+            val existing = profiles.firstOrNull { it.name == name.trim() }
+            if (existing != null && !fullVersion && !Avatar.from(existing.avatar).isFree()) {
+                showUnlock = true
+            } else {
+                vm.createProfile(name, avatar) { screen = Screen.List }
+            }
         })
         Screen.Load -> SaveSlotScreen(
             managing = false,

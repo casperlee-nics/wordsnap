@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.wordsnap.app.R
+import com.wordsnap.app.billing.FullVersion
 import com.wordsnap.app.i18n.AppLanguage
 import com.wordsnap.app.i18n.appLanguage
 import com.wordsnap.app.i18n.saveAppLanguage
@@ -49,6 +50,7 @@ fun SettingsDialog(onDismiss: () -> Unit) {
     var installing by remember { mutableStateOf<Float?>(null) }
     // 字典包找不到時，先問一聲再切換
     var missingPack by remember { mutableStateOf<AppLanguage?>(null) }
+    var showUnlock by remember { mutableStateOf(false) }
 
     fun switchTo(target: AppLanguage) {
         saveAppLanguage(context, target)
@@ -118,8 +120,27 @@ fun SettingsDialog(onDismiss: () -> Unit) {
         )
         Text(tr(R.string.settings_battle_size_hint), style = MaterialTheme.typography.bodySmall.readable())
 
+        // 完整版：還沒買可以在這裡解鎖或恢復購買
+        SettingLabel(tr(R.string.full_title))
+        FullVersionRow(onOpen = { showUnlock = true })
+        // 測試版才有：假裝已經買了完整版，方便兩種版本都試玩（上架版看不到）
+        if (FullVersion.canTest) {
+            var testFull by remember { mutableStateOf(FullVersion.isTestUnlocked()) }
+            OptionRow(
+                options = listOf(false, true),
+                chosen = testFull,
+                label = { tr(if (it) R.string.full_test_full else R.string.full_test_free) },
+                onPick = {
+                    testFull = it
+                    FullVersion.setTestUnlocked(it)
+                },
+            )
+        }
+
         SaveTransferSection(activity = context.findActivity())
     }
+
+    if (showUnlock) UnlockDialog(onDismiss = { showUnlock = false })
 
     missingPack?.let { target ->
         PixelAlertDialog(

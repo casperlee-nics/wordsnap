@@ -15,6 +15,7 @@ import com.wordsnap.app.data.Book
 import com.wordsnap.app.data.MonsterLog
 import com.wordsnap.app.data.Profile
 import com.wordsnap.app.data.Word
+import com.wordsnap.app.billing.FullVersion
 import com.wordsnap.app.data.gamePrefs
 import com.wordsnap.app.i18n.appLanguage
 import com.wordsnap.app.i18n.tr
@@ -250,9 +251,10 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // 刪除一本單字簿和裡面的單字；至少要留一本
+    // 刪除一本單字簿和裡面的單字；刪掉最後一本時換上一本新的空白冒險日誌（免費版只有一本，可以重新開始）
+    // 已經記住的字數會保留（等級、魔王進度不會倒退）
     fun deleteBook(book: Book) {
-        if (books.value.size <= 1) return
+        val last = books.value.size <= 1
         // 單字簿不在了，之前從這本刪掉的字也不能再復原
         deletedWords.removeAll { it.bookId == book.id }
         viewModelScope.launch {
@@ -260,6 +262,7 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
                 profileDao.addKeptRemembered(book.profileId, dao.countRememberedInBook(book.id))
                 dao.deleteForBook(book.id)
                 bookDao.delete(book.id)
+                if (last) bookDao.insert(Book(profileId = book.profileId, name = tr(R.string.default_book)))
             }
         }
     }
@@ -497,11 +500,13 @@ class WordViewModel(application: Application) : AndroidViewModel(application) {
     fun hasMet(monster: Monster): Boolean = (monsterLog.value[monster.key]?.met ?: 0) >= 1
 
     // 這次要打的怪物：每記住 100 個字出現一隻大魔王、每 50 個字一隻中魔王，其他時候隨機一般怪物
+    // 免費版不會出現大魔王（買了完整版之後，累積的大魔王會一隻一隻出來）
     fun pickBattleMonster(): Monster {
         val profile = currentProfile.value ?: return NormalMonsters.random()
         val remembered = rememberedTotal()
+        val bigBossAllowed = FullVersion.unlocked.value
         return when {
-            remembered / 100 > profile.bigBossSeen -> BigBosses[profile.bigBossSeen % BigBosses.size]
+            bigBossAllowed && remembered / 100 > profile.bigBossSeen -> BigBosses[profile.bigBossSeen % BigBosses.size]
             remembered / 50 > profile.midBossSeen -> MidBosses[profile.midBossSeen % MidBosses.size]
             else -> NormalMonsters.random()
         }

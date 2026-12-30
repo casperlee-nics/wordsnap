@@ -7,6 +7,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -50,6 +51,9 @@ fun ShopDialog(
     var note by remember { mutableStateOf<String?>(null) }
     // 按了買／賣之後先問一次「確定嗎？」
     var pending by remember { mutableStateOf<ItemType?>(null) }
+    // 免費版買不到技能道具，點鎖頭跳出解鎖完整版
+    val fullVersion = rememberFullVersion()
+    var showUnlock by remember { mutableStateOf(false) }
     PixelWindowDialog(
         title = tr(R.string.shop_title),
         onDismiss = onDismiss,
@@ -84,6 +88,7 @@ fun ShopDialog(
         list.forEachIndexed { index, type ->
             val owned = counts[type] ?: 0
             val price = if (selling) type.sellPrice else type.price
+            val locked = !selling && !fullVersion && type.isSkillItem
             val enabled = if (selling) owned > 0 else coins >= type.price
             if (index > 0) Box(Modifier.fillMaxWidth().height(2.dp).background(ShopDivider))
             Row(
@@ -98,19 +103,31 @@ fun ShopDialog(
                     Text(type.label, style = MaterialTheme.typography.titleSmall)
                     Text(type.effect, style = MaterialTheme.typography.bodySmall.readable())
                     Text(tr(R.string.shop_owned_price, owned, price), style = MaterialTheme.typography.bodySmall)
+                    if (locked) Text(tr(R.string.shop_full_only), color = PixelRed, style = MaterialTheme.typography.bodySmall)
                 }
-                RetroButton(
-                    tr(if (selling) R.string.shop_sell else R.string.shop_buy),
-                    onClick = { pending = type },
-                    modifier = Modifier.width(ITEM_BUTTON_SIZE),
-                    enabled = enabled,
-                    textStyle = MaterialTheme.typography.bodyMedium,
-                    textPadding = 0.dp,
-                    height = ITEM_BUTTON_SIZE,
-                )
+                if (locked) {
+                    Box(
+                        Modifier.size(ITEM_BUTTON_SIZE).clickable { showUnlock = true },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        PixelArt(IconLock, ColorIconPalette, Modifier.size(32.dp))
+                    }
+                } else {
+                    RetroButton(
+                        tr(if (selling) R.string.shop_sell else R.string.shop_buy),
+                        onClick = { pending = type },
+                        modifier = Modifier.width(ITEM_BUTTON_SIZE),
+                        enabled = enabled,
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        textPadding = 0.dp,
+                        height = ITEM_BUTTON_SIZE,
+                    )
+                }
             }
         }
     }
+
+    if (showUnlock) UnlockDialog(onDismiss = { showUnlock = false })
 
     pending?.let { type ->
         val price = if (selling) type.sellPrice else type.price

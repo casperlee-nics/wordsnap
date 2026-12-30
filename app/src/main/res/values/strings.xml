@@ -200,11 +200,11 @@
     <string name="help_level_title">等級、轉職與道具</string>
     <string name="help_level">戰鬥拿到經驗值會升級，每 10 級換一個稱號，頭像和必殺技也會變強。超過 10 級可以在「角色資料」轉職成別的職業，但會降 10 級。戰鬥勝利有機會開到寶箱，道具在戰鬥中從道具袋使用。</string>
     <string name="help_boss_title">魔王</string>
-    <string name="help_boss">每記住 50 個字會出現一隻中魔王，每記住 100 個字會出現一隻大魔王，打倒魔王可以拿到更多經驗值。</string>
+    <string name="help_boss">每記住 50 個字會出現一隻中魔王，每記住 100 個字會出現一隻大魔王（大魔王只在完整版出現），打倒魔王可以拿到更多經驗值。</string>
     <string name="help_tips_title">小技巧</string>
-    <string name="help_tips">主畫面的「遊戲設定」可以切換語言、調整背景音樂（關／小／大，不影響念單字的聲音）和文字大小。</string>
+    <string name="help_tips">主畫面的「遊戲設定」可以切換語言、調整背景音樂（關／小／大，不影響念單字的聲音）和文字大小，也可以在這裡解鎖完整版或恢復購買。</string>
     <string name="help_free_title">免費版與完整版</string>
-    <string name="help_free">免費版可以玩勇者、魔法師、精靈弓手三種職業，最多兩本單字簿、每本最多 100 個字；不會出現大魔王，也不會掉落從職業技能變成的特殊道具（貓罐頭、王國召集令、貓咪樂譜、戰艦信號旗、呼叫空中支援、奧利哈鋼礦石、魔導書的書頁）。完整版沒有這些限制。</string>
+    <string name="help_free">免費版可以玩男勇者、女魔法師、貓族三種職業；冒險日誌只有一本，但單字數量不限（想重新開始時可以刪掉這本，會換上一本新的空白冒險日誌）。旅行商人買不到技能道具（貓罐頭、王國召集令、貓咪樂譜、戰艦信號旗、呼叫空中支援、奧利哈鋼礦石、魔導書的書頁），也不會出現大魔王。看到鎖頭點一下就能解鎖完整版（Google Play 一次購買，換手機可以「恢復購買」），完整版沒有這些限制。</string>
     <string name="help_about_title">關於</string>
     <string name="help_about">《單字勇者》由 好玩製造所 Make It Fun Studio 製作。謝謝你一起來冒險！</string>
     <string name="help_version">軟體版本：v%1$s</string>
@@ -805,7 +805,7 @@
     <string name="cloud_upload">上傳</string>
     <string name="cloud_download">下載</string>
     <string name="cloud_hint">存在你的 Google Play 遊戲帳號裡，換手機時登入同一個帳號就能下載</string>
-    <string name="cloud_not_ready">雲端存檔準備中，正式上架後開放</string>
+    <string name="cloud_not_ready">雲端存檔即將開放；換手機請先用上面的「匯出存檔」「匯入存檔」</string>
     <string name="cloud_sign_in_failed">沒有登入 Google Play 遊戲，不能使用雲端存檔</string>
     <string name="cloud_failed">連不上雲端，請檢查網路後再試一次</string>
     <string name="cloud_none">雲端上還沒有存檔</string>
@@ -814,4 +814,27 @@
     <string name="cloud_upload_confirm_new">把現在的冒險者、單字簿和設定上傳到雲端？</string>
     <string name="cloud_uploaded">已經上傳到雲端了！</string>
     <string name="cloud_too_big">存檔太大，不能上傳雲端，請改用「匯出存檔」</string>
+
+    <!-- 完整版（一次性購買） -->
+    <string name="book_delete_last_message">這是最後一本冒險日誌，裡面的單字和複習進度都會刪除，無法復原；接著會換上一本新的空白冒險日誌，讓你重新開始。已經記住的字數和等級不會減少。</string>
+    <string name="shop_full_only">完整版才買得到</string>
+    <string name="full_title">完整版</string>
+    <string name="full_message">免費版可以玩男勇者、女魔法師和貓族，冒險日誌一本、單字數量不限。\n\n解鎖完整版可以：\n・使用全部 9 種職業（再加上精靈弓手、哥布林、矮人、龍族、機械族、魔族）\n・向旅行商人買技能道具\n・建立多本冒險日誌\n・挑戰每記住 100 個字出現的大魔王\n\n只要買一次就能一直用；換手機時用同一個 Google 帳號按「恢復購買」。</string>
+    <string name="full_thanks">已解鎖完整版，謝謝你的支持！全部職業、技能道具、多本冒險日誌和大魔王都開放了。</string>
+    <string name="full_buy">購買</string>
+    <string name="full_buy_price">購買 %1$s</string>
+    <string name="full_restore">恢復購買</string>
+    <string name="full_status_working">正在連線 Google Play…</string>
+    <string name="full_status_purchased">購買完成，完整版已解鎖！</string>
+    <string name="full_status_restored">已找回完整版！</string>
+    <string name="full_status_not_found">這個 Google 帳號還沒有購買紀錄。</string>
+    <string name="full_status_pending">付款處理中，完成後會自動解鎖。</string>
+    <string name="full_status_unavailable">目前連不上 Google Play 商店，請確認網路後再試一次。</string>
+    <string name="full_status_error">購買沒有完成，請稍後再試一次。</string>
+    <string name="full_owned">★ 已解鎖完整版</string>
+    <string name="full_free_now">目前是免費版</string>
+    <string name="full_unlock">解鎖</string>
+    <string name="full_details">查看</string>
+    <string name="full_test_free">測試：免費版</string>
+    <string name="full_test_full">測試：完整版</string>
 </resources>

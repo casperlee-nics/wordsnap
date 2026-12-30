@@ -64,7 +64,7 @@
     <string name="item_catapult">投石機召喚</string>
     <string name="item_catapult_effect">投石機が大岩を投げ、モンスターに 1/3 のダメージ</string>
     <string name="item_cat_can">ネコ缶</string>
-    <string name="item_cat_can_effect">缶を開けるとネコたちが飛び出し（進撃のネコたち）、敵に3ダメージ、1ターン攻撃できない</string>
+    <string name="item_cat_can_effect">缶を開けるとネコたちが飛び出し（進撃のネコたち）、敵に3ダメージ、敵は1ターン攻撃できない</string>
     <string name="item_royal_summons">王国の召集状</string>
     <string name="item_royal_summons_effect">王国の兵士を召喚：敵に1ダメージ、学者が答えを教え、白魔導士がHPを1マス回復</string>
     <string name="item_cat_score">ネコの楽譜</string>
@@ -194,11 +194,11 @@
     <string name="help_level_title">レベル、転職、アイテム</string>
     <string name="help_level">バトルで経験値を得るとレベルが上がり、10 レベルごとに称号が変わって、見た目と必殺技も強くなります。Lv 10 を超えると「キャラクター情報」で別の職業に転職できますが、レベルが 10 下がります。バトルに勝つと宝箱が出ることがあり、アイテムはバトル中にアイテム袋から使えます。</string>
     <string name="help_boss_title">魔王</string>
-    <string name="help_boss">単語を 50 個覚えるごとに中ボス、100 個覚えるごとに大魔王が現れます。魔王を倒すとたくさんの経験値がもらえます。</string>
+    <string name="help_boss">単語を 50 個覚えるごとに中ボス、100 個覚えるごとに大魔王が現れます（大魔王は完全版のみ）。魔王を倒すとたくさんの経験値がもらえます。</string>
     <string name="help_tips_title">ヒント</string>
-    <string name="help_tips">メイン画面の「ゲーム設定」で、言語の切り替え、BGM の音量（オフ／小／大、単語の読み上げには影響しません）、文字の大きさを変えられます。</string>
+    <string name="help_tips">メイン画面の「ゲーム設定」で、言語の切り替え、BGM の音量（オフ／小／大、単語の読み上げには影響しません）、文字の大きさを変えられます。完全版の購入や購入の復元もここでできます。</string>
     <string name="help_free_title">無料版と完全版</string>
-    <string name="help_free">無料版で遊べる職業は勇者・魔法使い・エルフ射手の 3 つで、単語帳は 2 冊まで、1 冊 100 語までです。大魔王は出現せず、職業スキルから生まれた特別なアイテム（ネコ缶、王国の召集状、ネコの楽譜、戦艦の信号旗、航空支援要請、オリハルコン鉱石、魔導書のページ）も出ません。完全版にはこの制限がありません。</string>
+    <string name="help_free">無料版で遊べる職業は男の勇者・女の魔法使い・ネコ族の 3 つです。ぼうけんの書は 1 冊だけですが、単語数に制限はありません（やり直したいときはこの 1 冊を削除すると、新しい空のぼうけんの書に入れ替わります）。旅の商人ではスキルアイテム（ネコ缶、王国の召集状、ネコの楽譜、戦艦の信号旗、航空支援要請、オリハルコン鉱石、魔導書のページ）は買えず、大魔王も現れません。鍵マークをタップすると完全版にできます（Google Play で一度だけ購入、機種変更のときは「購入を復元」）。完全版にはこの制限がありません。</string>
     <string name="help_about_title">このアプリについて</string>
     <string name="help_about">『たんご勇者』は Make It Fun Studio が制作しました。一緒に冒険してくれてありがとう！日本語辞書の一部は EJDict-hand（CC0）のデータを使用しています。</string>
     <string name="help_version">バージョン：v%1$s</string>
@@ -378,7 +378,7 @@
     <string-array name="moves_bomb">
         <item>小型爆弾</item>
         <item>連鎖爆弾</item>
-        <item>火薬だる</item>
+        <item>火薬樽</item>
         <item>大爆発</item>
         <item>毒霧爆弾</item>
         <item>カオス爆破</item>
@@ -799,7 +799,7 @@
     <string name="cloud_upload">アップロード</string>
     <string name="cloud_download">ダウンロード</string>
     <string name="cloud_hint">Google Play ゲームのアカウントに保存します。新しいスマホで同じアカウントにログインすればダウンロードできます</string>
-    <string name="cloud_not_ready">クラウドセーブは準備中です。正式リリース後に使えるようになります</string>
+    <string name="cloud_not_ready">クラウドセーブは近日公開予定です。機種変更のときは上の「書き出す」「読み込む」を使ってください</string>
     <string name="cloud_sign_in_failed">Google Play ゲームにログインしていないため、クラウドセーブは使えません</string>
     <string name="cloud_failed">クラウドにつながりません。ネットワークを確認してもう一度お試しください</string>
     <string name="cloud_none">クラウドにはまだセーブデータがありません</string>
@@ -808,4 +808,27 @@
     <string name="cloud_upload_confirm_new">いまの冒険者・単語帳・設定をクラウドにアップロードしますか？</string>
     <string name="cloud_uploaded">クラウドにアップロードしました！</string>
     <string name="cloud_too_big">セーブデータが大きすぎてアップロードできません。「書き出す」を使ってください</string>
+
+    <!-- 完整版（一次性購買） -->
+    <string name="book_delete_last_message">これが最後のぼうけんの書です。中の単語と復習の記録はすべて削除され、元に戻せません。そのあと新しい空のぼうけんの書に入れ替わり、最初からやり直せます。覚えた単語数とレベルは減りません。</string>
+    <string name="shop_full_only">完全版で買えます</string>
+    <string name="full_title">完全版</string>
+    <string name="full_message">無料版では男の勇者、女の魔法使い、ネコ族で遊べます。ぼうけんの書は 1 冊で、単語数は無制限です。\n\n完全版にすると：\n・9 つの職業すべてが使える（エルフ射手、ゴブリン、ドワーフ、竜族、機械族、魔族が加わります）\n・旅の商人からスキルアイテムが買える\n・ぼうけんの書を何冊でも作れる\n・単語を 100 個覚えるごとに大魔王が現れる\n\n一度買えばずっと使えます。機種変更のときは同じ Google アカウントで「購入を復元」を押してください。</string>
+    <string name="full_thanks">完全版になりました。応援ありがとう！すべての職業、スキルアイテム、複数のぼうけんの書、大魔王が解放されました。</string>
+    <string name="full_buy">購入</string>
+    <string name="full_buy_price">購入 %1$s</string>
+    <string name="full_restore">購入を復元</string>
+    <string name="full_status_working">Google Play に接続中…</string>
+    <string name="full_status_purchased">購入が完了しました。完全版になりました！</string>
+    <string name="full_status_restored">完全版を復元しました！</string>
+    <string name="full_status_not_found">この Google アカウントには購入履歴がありません。</string>
+    <string name="full_status_pending">支払いを処理中です。完了すると自動で完全版になります。</string>
+    <string name="full_status_unavailable">Google Play ストアに接続できません。ネットワークを確認して、もう一度お試しください。</string>
+    <string name="full_status_error">購入が完了しませんでした。しばらくしてから、もう一度お試しください。</string>
+    <string name="full_owned">★ 完全版</string>
+    <string name="full_free_now">いまは無料版です</string>
+    <string name="full_unlock">解放する</string>
+    <string name="full_details">詳細</string>
+    <string name="full_test_free">テスト：無料版</string>
+    <string name="full_test_full">テスト：完全版</string>
 </resources>

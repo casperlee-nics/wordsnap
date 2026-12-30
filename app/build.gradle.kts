@@ -14,8 +14,8 @@ android {
         applicationId = "com.makeitfunstudio.wordsnap"
         minSdk = 26
         targetSdk = 36
-        versionCode = 62
-        versionName = "1.0.5"
+        versionCode = 65
+        versionName = "1.0.8"
         // 測試存檔（9 職業 LV60、道具各 9 個）：上架版關掉，debug 和 releaseTest 打開
         buildConfigField("boolean", "TEST_SAVES", "false")
     }
@@ -87,6 +87,9 @@ dependencies {
 
     // 雲端存檔：Google Play 遊戲的「已儲存的遊戲」
     implementation("com.google.android.gms:play-services-games-v2:20.1.2")
+
+    // 完整版：Google Play 一次性購買（應用程式內產品 full_version）
+    implementation("com.android.billingclient:billing:8.0.0")
 
     // 每日複習提醒
     implementation("androidx.work:work-runtime-ktx:2.10.0")

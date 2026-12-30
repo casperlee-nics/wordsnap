@@ -43,7 +43,7 @@ fun BookPicker(
     modifier: Modifier = Modifier,
     // 放在單字簿標題列上時，用復古按鈕加上打開清單的捲軸按鈕
     onTopBar: Boolean = false,
-    // 有傳進來才會在每一本後面顯示垃圾桶；只剩一本時不能刪
+    // 有傳進來才會在每一本後面顯示垃圾桶；刪掉最後一本時會換上一本新的空白冒險日誌（可以重新開始）
     onDelete: ((Book) -> Unit)? = null,
     // 每個字都學會了（通關）的單字簿，名稱前面加星星
     clearedIds: Set<Long> = emptySet(),
@@ -52,6 +52,10 @@ fun BookPicker(
     var expanded by remember { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Book?>(null) }
+    // 免費版只能有一本冒險日誌（字數不限），要新增第二本就跳出解鎖完整版
+    val fullVersion = rememberFullVersion()
+    val canCreate = fullVersion || books.isEmpty()
+    var showUnlock by remember { mutableStateOf(false) }
     val current = books.firstOrNull { it.id == selectedId }?.let { bookLabel(it) } ?: tr(if (allowAll) R.string.book_all else R.string.book_choose)
 
     Box(modifier) {
@@ -87,7 +91,7 @@ fun BookPicker(
                     bookLabel(book),
                     chosen = book.id == selectedId,
                     onClick = { onSelect(book.id); expanded = false },
-                    onDelete = if (onDelete != null && books.size > 1) {
+                    onDelete = if (onDelete != null) {
                         { deleting = book; expanded = false }
                     } else {
                         null
@@ -95,7 +99,14 @@ fun BookPicker(
                 )
             }
             Box(Modifier.padding(horizontal = 4.dp, vertical = 4.dp).fillMaxWidth().height(2.dp).background(MenuDivider))
-            BookMenuRow(tr(R.string.book_new), icon = IconPencil, onClick = { creating = true; expanded = false })
+            BookMenuRow(
+                tr(R.string.book_new),
+                icon = if (canCreate) IconPencil else IconLock,
+                onClick = {
+                    if (canCreate) creating = true else showUnlock = true
+                    expanded = false
+                },
+            )
         }
     }
 
@@ -103,13 +114,15 @@ fun BookPicker(
         PixelAlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text(tr(R.string.book_delete_title, book.name)) },
-            text = { Text(tr(R.string.book_delete_message)) },
+            text = { Text(tr(if (books.size <= 1) R.string.book_delete_last_message else R.string.book_delete_message)) },
             confirmButton = {
                 TextButton(onClick = { onDelete?.invoke(book); deleting = null }) { Text(tr(R.string.delete), color = PixelRed) }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(R.string.cancel)) } },
         )
     }
+
+    if (showUnlock) UnlockDialog(onDismiss = { showUnlock = false })
 
     if (creating) {
         NewBookDialog(
